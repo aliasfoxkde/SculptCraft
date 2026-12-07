@@ -23,7 +23,7 @@ RUST_SUFFIXES = (".rs",)
 def classify_paths(paths: list[str], force_all: bool = False) -> dict[str, bool]:
     """Return docs, automation, Rust, and conservative fallback flags."""
     docs = automation = rust = unknown = False
-    for raw_path in paths:
+        path = raw_path.replace("\\", "/")
         path = raw_path.replace("\\", "/").lstrip("./")
         if not path:
             continue
