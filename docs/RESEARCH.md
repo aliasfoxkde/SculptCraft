@@ -7,6 +7,7 @@
 - [MagicaCSG and SDF/CSG](research/sdf-csg.md) — likely realtime merging tool and technical model.
 - [Technology spikes](research/technology-spikes.md) — renderer, UI, geometry, storage, automation, plugin.
 - [Agent skills](research/agent-skills.md) — Matt Pocock, Cursor pstack, AStack and StoryTold.
+- [OxyBrush audit](research/oxybrush-audit.md) — architecture, sculpting scope, automation, SDF/CSG, browser/mobile readiness and landing-page critique.
 - [Sources](research/sources.md) — evidence register.
 
 ## Key findings
