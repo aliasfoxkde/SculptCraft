@@ -9,7 +9,10 @@ import sys
 from pathlib import PurePosixPath
 
 DOC_SUFFIXES = (".md", ".mdx", ".rst", ".adoc")
-DOC_ROOT_FILES = {"LICENSE", "LICENSE.txt", "COPYING", "NOTICE", "AUTHORS", "CONTRIBUTING", "CODE_OF_CONDUCT"}
+DOC_ROOT_FILES = {
+    "LICENSE", "LICENSE.txt", "COPYING", "NOTICE", "AUTHORS",
+    "CONTRIBUTING", "CODE_OF_CONDUCT",
+}
 AUTOMATION_ROOTS = (".github/", "tools/ci/")
 AUTOMATION_FILES = {".editorconfig", ".gitattributes", ".gitignore"}
 RUST_EXACT = {
@@ -23,13 +26,16 @@ RUST_SUFFIXES = (".rs",)
 def classify_paths(paths: list[str], force_all: bool = False) -> dict[str, bool]:
     """Return docs, automation, Rust, and conservative fallback flags."""
     docs = automation = rust = unknown = False
-        path = raw_path.replace("\\", "/")
-        path = raw_path.replace("\\", "/").lstrip("./")
-        if not path:
-            continue
-        lower = path.lower()
+    for path in paths:
+        # Git path output already uses forward slashes. Do not strip leading
+        # dots: .github/ and .cargo/ are meaningful scope prefixes.
         name = PurePosixPath(path).name
-        is_docs = path.startswith("docs/") or lower.endswith(DOC_SUFFIXES) or name in DOC_ROOT_FILES
+        lower = path.lower()
+        is_docs = (
+            path.startswith("docs/")
+            or lower.endswith(DOC_SUFFIXES)
+            or name in DOC_ROOT_FILES
+        )
         is_automation = path.startswith(AUTOMATION_ROOTS) or path in AUTOMATION_FILES
         is_rust = (
             path in RUST_EXACT
@@ -57,13 +63,17 @@ def classify_paths(paths: list[str], force_all: bool = False) -> dict[str, bool]
 def _git_diff_paths(base: str, head: str) -> list[str] | None:
     check = subprocess.run(
         ["git", "cat-file", "-e", f"{base}^{{commit}}"],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
     )
     if check.returncode != 0:
         return None
     result = subprocess.run(
         ["git", "diff", "--name-only", "--no-renames", f"{base}...{head}"],
-        check=True, capture_output=True, text=True,
+        check=True,
+        capture_output=True,
+        text=True,
     )
     return [path for path in result.stdout.splitlines() if path]
 
@@ -86,7 +96,9 @@ def changed_paths() -> list[str]:
 
     result = subprocess.run(
         ["git", "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", head],
-        check=True, capture_output=True, text=True,
+        check=True,
+        capture_output=True,
+        text=True,
     )
     return [path for path in result.stdout.splitlines() if path]
 
