@@ -26,16 +26,25 @@ jobs:
   rust:
     name: rust-quality
     runs-on: ubuntu-latest
-    if: ${{ hashFiles('Cargo.toml') != '' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Explain deferred Rust checks
+        if: ${{ hashFiles('Cargo.toml') == '' }}
+        run: echo "No Cargo workspace exists yet; Rust quality checks are deferred to phase 02."
       - name: Install stable Rust
+        if: ${{ hashFiles('Cargo.toml') != '' }}
         run: |
           rustup toolchain install stable --profile minimal --component rustfmt --component clippy
           rustup default stable
-      - run: cargo fmt --all -- --check
-      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
-      - run: cargo test --workspace --all-features
+      - name: Formatting
+        if: ${{ hashFiles('Cargo.toml') != '' }}
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        if: ${{ hashFiles('Cargo.toml') != '' }}
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - name: Tests
+        if: ${{ hashFiles('Cargo.toml') != '' }}
+        run: cargo test --workspace --all-features
 
   gate:
     name: required-gate
@@ -49,4 +58,5 @@ jobs:
           RUST_RESULT: ${{ needs.rust.result }}
         run: |
           test "$DOCS_RESULT" = "success"
-          test "$RUST_RESULT" = "success" -o "$RUST_RESULT" = "skipped"
+          test "$RUST_RESULT" = "success"
+          echo "Required gate passed."
