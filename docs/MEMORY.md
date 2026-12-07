@@ -1,20 +1,21 @@
 # Project Memory
 
-Compact reference for future sessions and agents.
+Compact reference for the autonomous engineering coordinator and future sessions.
 
 ## Current state
-SculptCraft is greenfield. Initial main contained Apache-2.0 LICENSE and minimal README. The planning branch adds documentation, handoff, GitHub templates, Dependabot and docs CI. No Cargo workspace/app source exists.
+Greenfield SculptCraft planning/bootstrap PR is open. Its first docs workflow passed. No Cargo workspace or application implementation exists yet. The current audit refactor adds the agentic control plane, Phase 11/12 work packages and change-aware CI; verify latest commit/Actions before relying on the snapshot.
 
-## Invariants
-- Rust-first domain/application core.
-- Strict clean-room default; source/assets not copied without explicit IP/license decision.
-- Mesh and SDF are first-class, with explicit conversions.
-- One typed command path for GUI/CLI/MCP/AI/SDK/plugins.
-- AI operations human-governed, previewable, validated, undoable.
-- Offline-first local authoring.
-- 99% coverage target for testable first-party core.
-- Every user-facing feature >=9/10 before sign-off.
-- Plan → skeleton → vertical slices → refine.
+## Non-negotiable invariants
+- Rust-first domain/application logic; strict clean-room provenance.
+- Mesh and SDF are first-class.
+- GUI, CLI, MCP, AI and plugins use one typed command/query path.
+- Local/offline authoring, opt-in networking and human-governed external effects.
+- Continuous multi-agent execution; never stop after Phase 01 or request routine phase approval.
+- Phase gates block only dependants; other ready work continues.
+- M+ work packages are decomposed to XS/S leaves before constrained-agent dispatch.
+- Independent QA; >=99% testable-core coverage target; feature acceptance >=9/10.
+- Change-aware CI; no unrelated test/deploy reruns.
+- Phase 12 is perpetual and must not be marked complete.
 
-## Next
-Review/merge branch; configure GitHub rules/security/environments; execute phase 01; accept ADRs; build phase 02 vertical slice. See [current state](memory/current-state.md), [decisions](knowledge/decision-log.md), [sessions](SESSIONS.md).
+## Next operating action
+Reconcile the latest PR/branch/Actions state, complete the documentation/audit refactor, integrate through normal PR process, then continuously execute all dependency-ready work across Phases 00–12. See [agentic execution](AGENTIC.md), [current state](memory/current-state.md), [decision log](knowledge/decision-log.md) and [sessions](SESSIONS.md).

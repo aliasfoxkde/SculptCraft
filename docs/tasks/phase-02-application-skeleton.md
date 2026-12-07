@@ -1,12 +1,12 @@
 # Phase 02 — Application Skeleton
 
 ## Objective
-Build the smallest complete native + browser app; avoid empty modules for future features.
+Build the smallest complete native + browser app and prove the shared command path. Do not create empty modules for future features.
 
 ## Exit gate
-Clean checkout builds; both targets open sample, render primitive, apply command, undo/redo and save/reopen; CI green.
+Clean checkout builds. Native and browser targets create/open a sample, render geometry, apply a typed command, undo/redo and save/reopen. Minimal CLI and MCP smoke paths exercise the same command/query core. CI is green.
 
-## Atomic tasks
+## Work packages
 
 ### SC-0201 — Create Cargo workspace and toolchain policy
 - **Complexity:** S
@@ -76,18 +76,33 @@ Clean checkout builds; both targets open sample, render primitive, apply command
 - **Complexity:** M
 - **Dependencies:** SC-0201, SC-0203
 - **Agent profile:** CI engineer
-- **Deliverable:** Extend CI with workspace checks and core coverage artifact.
-- **Acceptance:** Stable check names; affected jobs correct; no warning suppression.
+- **Deliverable:** Extend CI with workspace checks, affected-package selection and core coverage artifact.
+- **Acceptance:** Stable check names; affected dependency closure selected; unrelated jobs skipped; no warning suppression.
 - **Status:** proposed
 
 ### SC-0210 — Pass first vertical-slice rubric review
 - **Complexity:** S
 - **Dependencies:** SC-0208, SC-0209
-- **Agent profile:** Integration owner
-- **Deliverable:** Score workflow and remediate deficiencies.
-- **Acceptance:** Native/web both >=9/10; no critical/high defect; evidence attached.
+- **Agent profile:** Independent QA/integration owner
+- **Deliverable:** Reproduce workflow and score it; remediate deficiencies.
+- **Acceptance:** Native/web both >=9/10; no critical/high defect; independent evidence attached.
 - **Status:** proposed
 
+### SC-0211 — Implement minimal CLI command smoke path
+- **Complexity:** S
+- **Dependencies:** SC-0203, SC-0204
+- **Agent profile:** CLI/Rust agent
+- **Deliverable:** Add one headless command to inspect a project and one command to execute a safe reversible document operation.
+- **Acceptance:** CLI uses the shared command/query services; stable JSON output, exit codes, project-root scoping and contract tests pass.
+- **Status:** proposed
+
+### SC-0212 — Implement minimal MCP inspection smoke path
+- **Complexity:** M
+- **Dependencies:** SC-0203, SC-0204
+- **Agent profile:** MCP/Rust agent
+- **Deliverable:** Expose read-only project/object inspection over local stdio using the selected MCP SDK candidate.
+- **Acceptance:** At least one real MCP client can list/call tools; malformed input, permissions, protocol errors and shutdown are tested. No remote HTTP listener is enabled by default.
+- **Status:** proposed
 
 ## Execution notes
-Do not guess at unmet dependencies. Split work if scope grows beyond declared complexity. Give parallel agents disjoint file ownership. Attach exact commands, benchmark metadata, screenshots and test evidence. Update memory/session history at meaningful milestones.
+SC-0211 and SC-0212 run in parallel with the native/web vertical slice once command/storage contracts exist. Their completion is part of milestone M2, but mesh and SDF implementation can start from their own satisfied dependencies without waiting for every automation feature. Decompose M work packages into XS/S leaves before constrained-agent dispatch. Attach exact tests, benchmark metadata and evidence.

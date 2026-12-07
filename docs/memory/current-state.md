@@ -1,17 +1,29 @@
 # Current Project State
 
 **Snapshot:** 2026-12-07  
+**Repository:** aliasfoxkde/SculptCraft  
 **Planning branch:** planning/sculptcraft-greenfield-bootstrap  
-**Initial main commit:** ed3c7c8f53d45a0254c29e00256637133af2073b
+**Baseline main commit:** ed3c7c8f53d45a0254c29e00256637133af2073b
 
-## Baseline
-Public aliasfoxkde/SculptCraft; default main. Initial tree: Apache-2.0 LICENSE and minimal README. No Cargo workspace, CI, application source, docs hierarchy or release automation. Main was unprotected at inspection.
+## Repository baseline
+Public repository, default branch main. Original main contained Apache-2.0 LICENSE and a minimal README. Main was unprotected at first inspection. No Rust workspace, application source or original CI existed.
 
-## Planning branch adds
-Root docs/handoff/policies; docs hierarchy; product/architecture/research/quality/release; task phases; GUI inventory; rubric; GitHub templates, Code Owners, Dependabot and docs validation CI.
+## Planning PR
+PR #1 is an open draft against main. Initial planning commit: 6fc389e7afbdc30ca81e4257460099055b3f3fa1. Follow-up workflow fix: c9f25682db2396411a5677a096691a56c40747e2. Actions run #2 for that revision passed docs-validation, rust-quality job wrapper and required-gate. Rust commands were skipped because no Cargo workspace exists.
+
+## First planning baseline
+Added root handoff, research, phased work packages for 00–10, GUI inventory, quality/release plans, templates, CODEOWNERS, Dependabot and CI. The original 98 entries are work packages, not all leaf-level atomic assignments.
+
+## Audit corrections in progress
+- Replace sequential/Phase-01-stop wording with autonomous full-roadmap execution.
+- Add orchestration roles, decomposition, retry/reassignment, decision policy and parallel dependency model.
+- Add phases 11 (scale/device ecosystem) and 12 (perpetual operations).
+- Move CLI/MCP smoke work to the early application skeleton.
+- Make CI changed-scope-aware.
+- Correct/extend agent-skill references with verified Cursor pstack swarm and never-block-on-the-human skills.
 
 ## Not implemented
-No app/renderer/geometry/brush engine/GUI/CLI/MCP/AI/SDK/plugin host/mobile app/binary. Workflow authored but first run unverified. Rulesets, private vulnerability reporting, secret scanning and deployment environments require manual owner setup.
+No app/renderer/geometry/brush engine/GUI/CLI/MCP/AI/SDK/plugin host/mobile app/binary is implemented. GitHub branch rules, private vulnerability reporting, secret scanning and Actions environment protections still require repository-owner setup. Production deployment is not configured.
 
-## Next steps
-Review/merge; complete GitHub admin checklist; run phase 01 feasibility; accept ADRs; build phase 02 vertical slice.
+## Operating next
+Complete the refactor PR, verify its CI, merge through normal review, then continuously execute all dependency-ready tasks. Do not stop at Phase 01. Human checkpoints are reserved for consequential actions, not routine phase progression.

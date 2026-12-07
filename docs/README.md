@@ -1,37 +1,37 @@
 # Documentation Index
 
-SculptCraft uses layered documentation. Root references summarize and route; focused pages beneath them hold details. Keep each page scoped and update its index when adding documents.
+SculptCraft uses layered documentation. Root references summarize and route; focused pages contain detailed specifications.
 
 ## Root references
 
 | Document | Purpose |
 |---|---|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | System boundaries and architecture direction |
-| [FEATURES.md](FEATURES.md) | Feature and GUI inventory |
-| [KNOWLEDGE.md](KNOWLEDGE.md) | Glossary and decisions |
+| [AGENTIC.md](AGENTIC.md) | Autonomous multi-agent execution and orchestration |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | System boundaries and architecture |
+| [FEATURES.md](FEATURES.md) | Capability and GUI inventory |
+| [KNOWLEDGE.md](KNOWLEDGE.md) | Glossary and decision record index |
 | [MEMORY.md](MEMORY.md) | Durable current state |
 | [PLANNING.md](PLANNING.md) | Product vision and strategy |
-| [QUALITY.md](QUALITY.md) | Quality, testing and sign-off |
-| [RESEARCH.md](RESEARCH.md) | Research and source navigation |
-| [RELEASES.md](RELEASES.md) | Release and deployment |
-| [ROADMAP.md](ROADMAP.md) | Phases and milestones |
-| [SESSIONS.md](SESSIONS.md) | Session history |
-| [TASKS.md](TASKS.md) | Atomic backlog |
+| [QUALITY.md](QUALITY.md) | Verification and quality gates |
+| [RESEARCH.md](RESEARCH.md) | Research tracks and sources |
+| [RELEASES.md](RELEASES.md) | Build, package and deployment strategy |
+| [ROADMAP.md](ROADMAP.md) | Full roadmap and parallel streams |
+| [SESSIONS.md](SESSIONS.md) | Historical session index |
+| [TASKS.md](TASKS.md) | Work-package backlog and task decomposition |
 
-## Category folders
-- planning/ — vision, domain model, architecture, platform, AI/agents, security, GUI.
-- research/ — competitor scan, SculptGL, SDF/CSG, technology spikes, skills, source register.
-- tasks/ — phased tasks with complexity, dependencies, agent profile and evidence.
-- quality/ — acceptance rubric, coverage/testing, performance targets.
-- releases/ — release engineering, promotion, GitHub admin.
-- security/ — threat model and clean-room/IP policy.
-- sessions/ — historical notes.
-- memory/ — compact current state.
+## Categories
+
+- agentic/ — orchestration, roles, task contracts, dependency scheduling, decision rules and continuous improvement.
+- adr/ — durable architecture decision records.
+- planning/ — product, domain, architecture, platform, security and GUI.
+- research/ — competitive scan, SculptGL, SDF/CSG, technology and agent-skill research.
+- tasks/ — phase work packages and acceptance.
+- quality/ — rubric, tests/coverage, performance.
+- releases/ — release engineering, promotion and GitHub administration.
+- security/ — threat model and license/IP policy.
+- sessions/ — dated decisions and handoffs.
+- memory/ — concise current state.
 - knowledge/ — glossary and decision log.
 
-## Rules
-1. Root references stay concise; details belong in focused pages.
-2. Decisions record context, alternatives, rationale, evidence, owner and revisit trigger.
-3. Planned features map to stable task/UI IDs.
-4. Research distinguishes facts from hypotheses, with date and links.
-5. Live status belongs in memory, not repeated in session history.
+## Documentation rules
+Root references stay concise. Decisions contain rationale/evidence/revisit triggers. Features link to stable UI/task IDs. Research distinguishes facts from recommendations. Operational task status belongs in GitHub work items once configured, with repository docs preserving durable specification and history.

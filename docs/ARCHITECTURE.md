@@ -1,29 +1,39 @@
 # Architecture
 
 ## Direction
-Shared deterministic Rust application core with thin native, browser, CLI, MCP and plugin adapters. Document semantics stay independent of UI/input/rendering. Polygon mesh and SDF volume are first-class with explicit conversion operations.
 
-**Provisional candidates only:** wgpu renderer, egui/eframe UI, rmcp MCP SDK, Wasmtime/WASM plugin host, versioned package project format. Phase 01 prototypes decide.
+Shared deterministic Rust application core with thin native, browser, CLI, MCP and plugin adapters. Document semantics stay independent of UI/input/rendering. Polygon mesh and SDF volume are first-class, with explicit conversions.
 
-## Layers
+**Provisional candidates:** wgpu renderer, egui/eframe UI, rmcp MCP SDK, Wasmtime/WASM plugin host, versioned package project format. Phase 01 agents must prototype, decide and record ADRs; they do not wait for a product-owner meeting for reversible technical choices.
+
+## Logical layers
+
 1. Presentation: workspace, panels, viewport, shortcuts, pointer/stylus/touch, accessibility.
-2. Application services: lifecycle, commands, tool state, jobs, progress and notifications.
-3. Domain: project/document/scene, geometry refs, brushes/strokes, layers, masks, modifiers, materials, history.
-4. Geometry engines: mesh topology, BVH/spatial query, SDF/voxel, CSG, remesh, retopology.
+2. Application: document lifecycle, command dispatch, tool state, background jobs, progress, notifications.
+3. Domain: project/document/scene, geometry references, brushes/strokes, layers, masks, modifiers, materials and history.
+4. Geometry: mesh topology/BVH, SDF/voxel, CSG, remesh and retopology.
 5. Rendering: scene extraction, viewport, overlays, shaders/materials, offscreen bake/render.
-6. Persistence/interchange: project package, import/export, migrations, asset provenance.
+6. Persistence/interchange: project package, import/export, migrations and asset provenance.
 7. Automation: CLI, MCP, AI adapters, SDK and sandboxed plugins.
 
-## Workspace candidates
-`sculptcraft-domain`, `sculptcraft-commands`, `sculptcraft-mesh`, `sculptcraft-volume`, `sculptcraft-sculpt`, `sculptcraft-render`, `sculptcraft-ui`, `sculptcraft-storage`, `sculptcraft-formats`, `sculptcraft-app`, `sculptcraft-cli`, `sculptcraft-mcp`, `sculptcraft-ai`, `sculptcraft-plugin-api`, `sculptcraft-plugin-host`, `sculptcraft-testkit`. Names are options, not a reason to make one crate per concept; start small and split when there is a real consumer/boundary.
+## Candidate workspace
 
-## Command flow
-Every client submits a typed intent. Services validate authorization, revision, parameters and resource budget. A command runs inside a transaction, records a journal/undo strategy, then invalidates render snapshots. Background jobs operate on snapshots and commit only if source revision is still current.
+Candidate crates: domain, commands, mesh, volume, sculpt, render, UI, storage, formats, app, CLI, MCP, AI, plugin API/host and testkit. Names do not mandate one crate per concept. Start with deep cohesive modules and split only when consumers, change cadence or test isolation justify it.
 
-## Geometry
-Mesh is needed for topology-aware detail, retopo, UV, baking and interchange. SDF/volume supports smooth form composition and resolution-flexible blockout. Avoid dense cubic storage by default; benchmark sparse bricks/adaptive structures. Mesh and SDF Boolean guarantees differ; never promise manifold output without validation.
+## Shared command capability
 
-## Quality attributes
-Responsive UI, bounded/cancellable operations, explicit failures, deterministic/undoable mutation, native/WASM behavior parity, robust file recovery, and no direct unvalidated document mutation by AI/plugins.
+All client types (GUI, CLI, MCP, AI, plugins and SDK consumers) submit typed commands/queries through one application capability layer. The command contract includes revision, target IDs, permissions, validated parameters, resource budget, cancellation, transaction semantics, result and undo policy. No adapter can mutate document memory directly.
 
-Detail: [system architecture](planning/system-architecture.md), [domain model](planning/domain-model.md), [AI/CLI/MCP](planning/ai-cli-mcp-sdk.md), [technology spikes](research/technology-spikes.md), [decision log](knowledge/decision-log.md).
+Establish the command and document contracts in the skeleton. Add a minimal CLI and MCP inspection/command smoke path early; comprehensive automation arrives in Phase 08. This prevents agent integration becoming a late bolt-on.
+
+## Concurrency and data integrity
+
+UI/render stay responsive during geometry work. Background operations consume immutable snapshots, expose progress/cancel/budget, and commit only if the source revision is still current. Authoritative mutations serialize through one coordinator and commit atomically. Undo/redo targets committed transactions. Partial geometry must never become authoritative after cancellation or failure.
+
+## Mesh and SDF
+
+Mesh supports topology-aware editing, retopo, baking and interchange. SDF/volume supports fluid form composition and resolution-flexible blockout. Prototype sparse storage; dense cubic grids are not the default. Representation-specific algorithms stay behind stable interfaces. Conversion reports approximation, resolution and attribute limitations.
+
+## Agent-facing architecture quality
+
+Prefer deep modules (small interfaces with substantial behavior), explicit seams and adapters, clear domain language, and tests through public interfaces. Avoid layers that only pass calls through. Generate architecture-friction reports when code exists and actual change patterns can inform the audit. See [agentic orchestration](AGENTIC.md).

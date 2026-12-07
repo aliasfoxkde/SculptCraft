@@ -1,36 +1,52 @@
 # Planning
 
 ## Product thesis
-SculptCraft should be a focused, high-performance, artist-first sculpting system that is open, portable, automation-ready and agent-native. Differentiation is not raw ZBrush feature count; it is a strong sculpting loop plus a modern architecture for artists and software agents.
 
-## Primary loop
-Create/import a base mesh, primitive or volume → sculpt → combine forms non-destructively → refine topology/detail/masks/layers/materials → validate/export → optionally use AI to inspect/propose bounded edits through the same typed operation layer.
+SculptCraft is a focused, high-performance, artist-first sculpting system that is open, portable, automatable, extensible and agent-native. Differentiation is the quality of the sculpting loop and the architecture serving artists, automation and AI—not raw feature-count parity with an incumbent.
 
-## Strategic sequence
-1. Plan and prove: domain, architecture, clean-room rules, feasibility spikes, benchmarks, licenses.
-2. Skeleton: tested Rust workspace, app shell, project lifecycle, command/undo, native and web viewport.
-3. Mesh sculpting foundation: mesh, camera, selection, brush, pressure, symmetry, history.
-4. Volume modeling: sparse SDF/voxel, CSG, preview, conversion, remesh.
-5. Production workflow: layers, multires, dynamic topology, masks, materials, formats, retopo.
-6. Agent platform: CLI, MCP, AI, previews, permission and audit.
-7. Extensibility: SDK, sandboxed plugins, extension library, tutorials, access/localization.
-8. Scale: mobile, collaboration, remote compute and pipeline integration when justified.
+## Product loop
+
+Create/import base mesh, primitive or volume → sculpt → compose forms nondestructively → refine topology/detail/masks/layers/materials → validate/export → optionally use an AI agent to inspect and propose bounded edits through the same typed operation layer.
+
+## Execution model
+
+The program is continuously agentic. A coordinator owns the task graph and integration while specialists execute independent work. Agents decompose medium/large work packages, make reversible evidence-backed decisions, implement and review, then select the next ready work automatically. Phase gates block only dependent work; they do not require human sign-off or freeze unrelated work. See [agentic execution](AGENTIC.md).
+
+## Strategic workstreams
+
+- Foundation: product/domain model, persistence, typed commands, renderer/UI, CI and local project lifecycle.
+- Mesh sculpting: topology, input/strokes, brushes, symmetry, masks, multires and retopology.
+- Volume modeling: sparse SDF, CSG, preview, extraction and conversion.
+- Artist workflow: UI, layers, materials, accessibility, tablet/mobile and usability.
+- Interoperability: import/export, validation, baking and downstream pipelines.
+- Agent platform: CLI/MCP from the earliest command core, then safe AI and agent recipes.
+- Extensibility: versioned SDK, sandboxed plugins, signed extension and asset ecosystem.
+- Delivery/operations: desktop/web releases, staging, provenance, security and continuous quality.
+- Ecosystem/scale: peripherals, scanners, edge compute, collaboration and immersive workflows when justified.
+
+These workstreams run in parallel when their interface dependencies are satisfied. Phase numbers denote maturity, not a rigid serial schedule.
 
 ## Target users
+
 Digital sculptors, character/creature artists, miniature/3D-print makers, concept artists, AI-assisted base-mesh refiners, technical artists, pipeline developers and agents.
 
-## MVP boundary
-A sculpting workstation, not a full DCC. Core: sculpting, polygon/volume modeling, project lifecycle, feedback materials/rendering and reliable interchange. Full UV suite, rigging, animation, simulation, compositing, collaboration and marketplace are later scope.
+## Product scope
+
+Core product: sculpting, polygon/volume modeling, project lifecycle, useful material/render feedback, and dependable interchange. Later expansion includes retopology/baking depth, mobile/tablet, devices, edge compute, collaboration and extension ecosystems. Full UV authoring, rigging, animation, simulation and advanced DCC capabilities remain separate scoped product decisions backed by user evidence.
 
 ## Constraints
-- Domain/document core independent of GUI, GPU, OS, provider and transport.
-- Mesh and SDF are complementary first-class representations.
-- Every edit typed, validated, undoable and attributable.
-- Cloud identity not required for local authoring.
-- Browser evaluation fast; local files remain user-owned/offline.
-- Low-power devices get explicit quality tiers; microcontrollers are not assumed to run dense sculpting.
-- No marketplace/account/cloud collaboration before core value.
 
-## Measures
-Complete create/import-to-export sculpt workflow; responsive brush/viewport on reference scene; faithful save/reopen; visible mesh/SDF conversion error; same commands via GUI/CLI/MCP; useful offline browser demo; every GUI feature >=9/10; automated quality/security/provenance.
-See [product vision](planning/product-vision.md), [domain model](planning/domain-model.md), [architecture](planning/system-architecture.md), [AI/CLI/MCP](planning/ai-cli-mcp-sdk.md), [platform](planning/platform-strategy.md), [GUI inventory](planning/gui-inventory.md).
+- Rust-first domain/application logic, independent of GUI, GPU, OS, model provider and transport.
+- Mesh and SDF are complementary first-class geometry representations.
+- Every edit is typed, validated, undoable and attributable.
+- Local authoring works offline without mandatory account/cloud.
+- AI/plugin capabilities are optional, permissioned and auditable.
+- Browser is a fast evaluation path; local project ownership and exportability remain first-class.
+- IoT means secure device/peripheral and opt-in edge-compute integration, not indiscriminate network exposure or assuming microcontrollers run dense sculpting.
+- No marketplace, collaboration server or cloud account requirement before local product value is proven.
+
+## Success measures
+
+A complete create/import-to-export sculpt workflow; measured responsive brush/viewport behavior; reliable save/reopen and migrations; visible mesh/SDF fidelity contracts; shared GUI/CLI/MCP commands; useful browser demo; secure extensibility; every signed-off feature >=9/10; reproducible signed releases; continuous operational health.
+
+Detail: [product vision](planning/product-vision.md), [domain model](planning/domain-model.md), [architecture](planning/system-architecture.md), [agent/automation interfaces](planning/ai-cli-mcp-sdk.md), [platform](planning/platform-strategy.md), [GUI inventory](planning/gui-inventory.md).

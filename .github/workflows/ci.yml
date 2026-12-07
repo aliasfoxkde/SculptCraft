@@ -2,61 +2,86 @@ name: CI
 
 on:
   push:
-    branches: ["main", "planning/**", "feat/**", "fix/**", "refactor/**", "docs/**"]
+    branches: ["main", "planning/**", "feat/**", "fix/**", "refactor/**", "docs/**", "agent/**"]
   pull_request:
     branches: ["main"]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    name: detect-changed-scopes
+    runs-on: ubuntu-latest
+    outputs:
+      docs_changed: ${{ steps.detect.outputs.docs_changed }}
+      rust_changed: ${{ steps.detect.outputs.rust_changed }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - name: Detect affected scopes
+        id: detect
+        env:
+          DIFF_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          DIFF_HEAD: ${{ github.sha }}
+        run: python3 .github/scripts/detect_changes.py
+
   docs:
     name: docs-validation
     runs-on: ubuntu-latest
+    needs: [changes]
+    if: needs.changes.outputs.docs_changed == 'true'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Validate docs and local links
+      - name: Validate docs, links and task dependencies
         run: python3 .github/scripts/validate_docs.py
 
   rust:
     name: rust-quality
     runs-on: ubuntu-latest
+    needs: [changes]
+    if: needs.changes.outputs.rust_changed == 'true'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
       - name: Explain deferred Rust checks
         if: ${{ hashFiles('Cargo.toml') == '' }}
-        run: echo "No Cargo workspace exists yet; Rust quality checks are deferred to phase 02."
+        run: echo "No Cargo workspace exists yet; implementation checks are deferred until the Phase 02 workspace is added."
       - name: Install stable Rust
         if: ${{ hashFiles('Cargo.toml') != '' }}
         run: |
           rustup toolchain install stable --profile minimal --component rustfmt --component clippy
           rustup default stable
-      - name: Formatting
+      - name: Check affected packages and reverse dependants
         if: ${{ hashFiles('Cargo.toml') != '' }}
-        run: cargo fmt --all -- --check
-      - name: Clippy
-        if: ${{ hashFiles('Cargo.toml') != '' }}
-        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
-      - name: Tests
-        if: ${{ hashFiles('Cargo.toml') != '' }}
-        run: cargo test --workspace --all-features
+        env:
+          DIFF_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          DIFF_HEAD: ${{ github.sha }}
+        run: python3 .github/scripts/run_affected_cargo.py
 
-  gate:
+  required-gate:
     name: required-gate
     runs-on: ubuntu-latest
-    needs: [docs, rust]
+    needs: [changes, docs, rust]
     if: always()
     steps:
-      - name: Enforce required jobs
+      - name: Enforce only applicable checks
         env:
+          DOCS_CHANGED: ${{ needs.changes.outputs.docs_changed }}
+          RUST_CHANGED: ${{ needs.changes.outputs.rust_changed }}
           DOCS_RESULT: ${{ needs.docs.result }}
           RUST_RESULT: ${{ needs.rust.result }}
+          CHANGES_RESULT: ${{ needs.changes.result }}
         run: |
-          test "$DOCS_RESULT" = "success"
-          test "$RUST_RESULT" = "success"
-          echo "Required gate passed."
+          test "$CHANGES_RESULT" = "success"
+          test "$DOCS_CHANGED" != "true" || test "$DOCS_RESULT" = "success"
+          test "$RUST_CHANGED" != "true" || test "$RUST_RESULT" = "success"
+          echo "Required gate passed for the changed scopes."
