@@ -1,0 +1,131 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - "release/**"
+      - "stable/**"
+  pull_request:
+    branches:
+      - main
+      - "release/**"
+      - "stable/**"
+    types: [opened, synchronize, reopened, ready_for_review]
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+    inputs:
+      full_validation:
+        description: Run every validation scope, even when paths are unchanged
+        required: true
+        type: boolean
+        default: true
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.event.merge_group.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: detect-changed-scopes
+    runs-on: ubuntu-latest
+    outputs:
+      docs_changed: ${{ steps.detect.outputs.docs_changed }}
+      automation_changed: ${{ steps.detect.outputs.automation_changed }}
+      rust_changed: ${{ steps.detect.outputs.rust_changed }}
+      full_validation: ${{ steps.detect.outputs.full_validation }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - name: Detect changed scopes
+        id: detect
+        env:
+          DIFF_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'merge_group' && github.event.merge_group.base_sha || github.event.before }}
+          DIFF_HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event_name == 'merge_group' && github.event.merge_group.head_sha || github.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          FORCE_ALL: ${{ github.event_name == 'workflow_dispatch' && inputs.full_validation || false }}
+        run: python3 .github/scripts/detect_changes.py
+
+  docs:
+    name: docs-validation
+    runs-on: ubuntu-latest
+    needs: [changes]
+    if: needs.changes.outputs.docs_changed == 'true' || needs.changes.outputs.full_validation == 'true'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Validate documentation, local links and task dependencies
+        run: python3 .github/scripts/validate_docs.py
+
+  automation:
+    name: ci-tooling-validation
+    runs-on: ubuntu-latest
+    needs: [changes]
+    if: needs.changes.outputs.automation_changed == 'true' || needs.changes.outputs.full_validation == 'true'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Validate Python helper syntax
+        run: python3 -m py_compile .github/scripts/*.py
+      - name: Test CI scope detection and affected-package selection
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py' -v
+
+  rust:
+    name: rust-quality
+    runs-on: ubuntu-latest
+    needs: [changes]
+    if: needs.changes.outputs.rust_changed == 'true' || needs.changes.outputs.full_validation == 'true'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - name: Explain deferred Rust checks
+        if: ${{ hashFiles('Cargo.toml') == '' }}
+        run: echo "No Cargo workspace exists yet; implementation checks are deferred until the Phase 02 workspace is added."
+      - name: Install stable Rust
+        if: ${{ hashFiles('Cargo.toml') != '' }}
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+          rustup default stable
+      - name: Check affected packages and reverse dependants
+        if: ${{ hashFiles('Cargo.toml') != '' }}
+        env:
+          DIFF_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'merge_group' && github.event.merge_group.base_sha || github.event.before }}
+          DIFF_HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event_name == 'merge_group' && github.event.merge_group.head_sha || github.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: python3 .github/scripts/run_affected_cargo.py
+
+  # This stable check is the only one the repository ruleset should require.
+  # Scope jobs may be skipped safely; this gate verifies every applicable job.
+  required-gate:
+    name: required-gate
+    runs-on: ubuntu-latest
+    needs: [changes, docs, automation, rust]
+    if: always()
+    steps:
+      - name: Enforce applicable validation results
+        env:
+          DOCS_CHANGED: ${{ needs.changes.outputs.docs_changed }}
+          AUTOMATION_CHANGED: ${{ needs.changes.outputs.automation_changed }}
+          RUST_CHANGED: ${{ needs.changes.outputs.rust_changed }}
+          FULL_VALIDATION: ${{ needs.changes.outputs.full_validation }}
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          DOCS_RESULT: ${{ needs.docs.result }}
+          AUTOMATION_RESULT: ${{ needs.automation.result }}
+          RUST_RESULT: ${{ needs.rust.result }}
+        run: |
+          set -eu
+          test "$CHANGES_RESULT" = "success"
+          if [ "$DOCS_CHANGED" = "true" ] || [ "$FULL_VALIDATION" = "true" ]; then
+            test "$DOCS_RESULT" = "success"
+          fi
+          if [ "$AUTOMATION_CHANGED" = "true" ] || [ "$FULL_VALIDATION" = "true" ]; then
+            test "$AUTOMATION_RESULT" = "success"
+          fi
+          if [ "$RUST_CHANGED" = "true" ] || [ "$FULL_VALIDATION" = "true" ]; then
+            test "$RUST_RESULT" = "success"
+          fi
+          echo "Required gate passed for every applicable validation scope."
