@@ -11,25 +11,39 @@ from pathlib import Path
 ROOT = Path.cwd()
 ROOT_ALL = {"Cargo.lock", "rust-toolchain", "rust-toolchain.toml", ".cargo/config.toml"}
 
+def _git_diff_paths(base: str, head: str) -> list[str] | None:
+    exists = subprocess.run(
+        ["git", "cat-file", "-e", f"{base}^{{commit}}"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+    )
+    if exists.returncode != 0:
+        return None
+    result = subprocess.run(
+        ["git", "diff", "--name-only", "--no-renames", f"{base}...{head}"],
+        check=True, capture_output=True, text=True,
+    )
+    return [path for path in result.stdout.splitlines() if path]
+
+
 def git_changed_paths() -> list[str]:
     base = os.environ.get("DIFF_BASE", "").strip()
     head = os.environ.get("DIFF_HEAD", "HEAD").strip() or "HEAD"
     if base and set(base) != {"0"}:
-        exists = subprocess.run(
-            ["git", "cat-file", "-e", f"{base}^{{commit}}"],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
-        )
-        if exists.returncode == 0:
-            result = subprocess.run(
-                ["git", "diff", "--name-only", f"{base}...{head}"],
-                check=True, capture_output=True, text=True,
-            )
-            return [p for p in result.stdout.splitlines() if p]
+        paths = _git_diff_paths(base, head)
+        if paths is not None:
+            return paths
+
+    default_branch = os.environ.get("DEFAULT_BRANCH", "").strip()
+    if default_branch:
+        paths = _git_diff_paths(f"origin/{default_branch}", head)
+        if paths is not None:
+            return paths
+
     result = subprocess.run(
         ["git", "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", head],
         check=True, capture_output=True, text=True,
     )
-    return [p for p in result.stdout.splitlines() if p]
+    return [path for path in result.stdout.splitlines() if path]
 
 def cargo_metadata() -> dict:
     result = subprocess.run(
