@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "planning/**", "feat/**", "fix/**", "refactor/**", "docs/**"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: docs-validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Validate docs and local links
+        run: python3 .github/scripts/validate_docs.py
+
+  rust:
+    name: rust-quality
+    runs-on: ubuntu-latest
+    if: ${{ hashFiles('Cargo.toml') != '' }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install stable Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+          rustup default stable
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - run: cargo test --workspace --all-features
+
+  gate:
+    name: required-gate
+    runs-on: ubuntu-latest
+    needs: [docs, rust]
+    if: always()
+    steps:
+      - name: Enforce required jobs
+        env:
+          DOCS_RESULT: ${{ needs.docs.result }}
+          RUST_RESULT: ${{ needs.rust.result }}
+        run: |
+          test "$DOCS_RESULT" = "success"
+          test "$RUST_RESULT" = "success" -o "$RUST_RESULT" = "skipped"
