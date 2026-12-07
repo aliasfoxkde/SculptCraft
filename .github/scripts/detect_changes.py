@@ -39,8 +39,8 @@ def main() -> int:
     paths = changed_paths()
     docs = any(p.endswith(DOC_SUFFIXES) or p.startswith(DOC_PREFIXES) for p in paths)
     rust = any(
-        p in RUST_EXACT or p.endswith(RUST_SUFFIXES) or p == "build.rs"
-        or p.endswith("/build.rs") or p.startswith(RUST_PREFIXES)
+        p in RUST_EXACT or p.endswith(RUST_SUFFIXES) or p.endswith("/Cargo.toml")
+        or p == "build.rs" or p.endswith("/build.rs") or p.startswith(RUST_PREFIXES)
         for p in paths
     )
     output = os.environ.get("GITHUB_OUTPUT")
