@@ -162,14 +162,22 @@ Canonical list of planned visible controls. IDs are stable for issues, tests, sc
 | UI-DIAG-002 | Crash recovery screen | P1 | Restore/compare/discard/safe mode |
 | UI-DIAG-003 | Performance profiler | P2 | Frame/brush/operation timing |
 
-## Mobile and accessibility
+## Mobile, tablet and accessibility
+
+Tablet authoring is a P0 product workflow. Phone layout is adaptive and initially prioritizes companion/light-editing operations.
+
 | ID | Element | Priority | Acceptance |
 |---|---|---:|---|
-| UI-MOB-001 | Contextual mobile toolbar | P2 | Essential tools without desktop sprawl |
-| UI-MOB-002 | Collapsible panels | P2 | Preserve viewport and panel state |
-| UI-MOB-003 | Gesture guide | P2 | Discoverable orbit/pan/zoom/undo |
-| UI-MOB-004 | Stylus status | P2 | Pressure/tilt/button detection |
-| UI-MOB-005 | One-handed quick controls | P3 | Safe placement and no accidental occlusion |
+| UI-MOB-001 | Responsive tablet workspace | P0 | Desktop/tablet portrait/tablet landscape layouts; viewport remains dominant |
+| UI-MOB-002 | Contextual tool/inspector drawers | P0 | Open/close/snap/resize without obscuring active work; restore layout |
+| UI-MOB-003 | Touch quick toolbar | P0 | Reachable brush, size/strength, smooth/mask/invert, undo/redo |
+| UI-MOB-004 | Gesture navigation | P0 | Orbit/pan/zoom/frame with discoverable, conflict-free gestures |
+| UI-MOB-005 | Stylus event pipeline | P0 | Pressure, tilt, azimuth, twist, hover, eraser, side buttons where hardware exposes them |
+| UI-MOB-006 | Finger/stylus arbitration | P0 | Stylus sculpts; finger navigation/UI defaults; configurable policy and palm suppression |
+| UI-MOB-007 | Long-press contextual help | P1 | All primary controls discoverable without hover |
+| UI-MOB-008 | Safe area/orientation handling | P1 | Portrait/landscape, cutouts, keyboard and system edge gestures |
+| UI-MOB-009 | Phone compact/companion mode | P2 | Inspect, annotate, light edit, review agent proposals and control sessions |
+| UI-MOB-010 | Mobile performance/lifecycle | P1 | Memory/thermal profile, suspend/resume, autosave, interrupted-work recovery |
 | UI-A11Y-001 | Keyboard/focus navigation | P0 | Primary controls work without pointer |
 | UI-A11Y-002 | Accessible labels/tooltips | P0 | Screen-reader-readable names and state |
 | UI-A11Y-003 | High contrast | P1 | Distinguishable selection/mask/warnings |
