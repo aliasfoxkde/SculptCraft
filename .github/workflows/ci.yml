@@ -40,6 +40,10 @@ jobs:
     if: needs.changes.outputs.docs_changed == 'true'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Validate Python helper syntax
+        run: python3 -m py_compile .github/scripts/*.py
+      - name: Test affected-package selection logic
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py' -v
       - name: Validate docs, links and task dependencies
         run: python3 .github/scripts/validate_docs.py
 
