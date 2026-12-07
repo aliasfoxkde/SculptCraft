@@ -4,16 +4,13 @@ on:
   push:
     branches:
       - main
-      - "planning/**"
-      - "feat/**"
-      - "fix/**"
-      - "refactor/**"
-      - "docs/**"
-      - "agent/**"
       - "release/**"
       - "stable/**"
   pull_request:
-    branches: ["main"]
+    branches:
+      - main
+      - "release/**"
+      - "stable/**"
     types: [opened, synchronize, reopened, ready_for_review]
   merge_group:
     types: [checks_requested]
