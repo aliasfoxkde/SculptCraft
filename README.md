@@ -32,6 +32,7 @@ Screenshots and live demo are pending the first verified vertical slice. The fas
 |---|---|
 | [Agentic execution](docs/AGENTIC.md) | Multi-agent operating model, autonomy, task lifecycle and continuous execution |
 | [Architecture](docs/ARCHITECTURE.md) | System boundaries and candidate Rust workspace |
+| [Changelog](docs/CHANGELOG.md) | User-visible and project changes |
 | [Features](docs/FEATURES.md) | Capabilities and master GUI/control inventory |
 | [Knowledge](docs/KNOWLEDGE.md) | Glossary and decision log |
 | [Memory](docs/MEMORY.md) | Durable project state |
@@ -43,14 +44,19 @@ Screenshots and live demo are pending the first verified vertical slice. The fas
 | [Sessions](docs/SESSIONS.md) | Historical session index |
 | [Tasks](docs/TASKS.md) | Work-package catalogue and execution decomposition |
 
+## Community and project policies
+
+- [Contributing](.github/CONTRIBUTING.md)
+- [Code of Conduct](.github/CODE_OF_CONDUCT.md)
+- [Security Policy](.github/SECURITY.md)
+
 ## Quick start
 
-There is no application build yet. To review the planning branch:
+There is no application build yet. To review the planning baseline:
 
 ```bash
 git clone https://github.com/aliasfoxkde/SculptCraft.git
 cd SculptCraft
-git switch planning/sculptcraft-greenfield-bootstrap
 ```
 
 The implementation agent should begin from the actual repository state and execute the ready work continuously. It must not stop at Phase 01 waiting for a new instruction.

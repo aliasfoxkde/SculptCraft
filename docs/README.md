@@ -8,7 +8,8 @@ SculptCraft uses layered documentation. Root references summarize and route; foc
 |---|---|
 | [AGENTIC.md](AGENTIC.md) | Autonomous multi-agent execution and orchestration |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | System boundaries and architecture |
-| [FEATURES.md](FEATURES.md) | Capability and GUI inventory |
+| [CHANGELOG.md](CHANGELOG.md) | User-visible and project changes |
+| [FEATURES.md](FEATURES.md) | Capabilities and GUI inventory |
 | [KNOWLEDGE.md](KNOWLEDGE.md) | Glossary and decision record index |
 | [MEMORY.md](MEMORY.md) | Durable current state |
 | [PLANNING.md](PLANNING.md) | Product vision and strategy |
@@ -33,5 +34,13 @@ SculptCraft uses layered documentation. Root references summarize and route; foc
 - memory/ — concise current state.
 - knowledge/ — glossary and decision log.
 
+## Repository-level community policies
+
+GitHub recognizes the contribution, code-of-conduct and security policy files in `.github/`:
+- [Contributing](../.github/CONTRIBUTING.md)
+- [Code of Conduct](../.github/CODE_OF_CONDUCT.md)
+- [Security Policy](../.github/SECURITY.md)
+
 ## Documentation rules
+
 Root references stay concise. Decisions contain rationale/evidence/revisit triggers. Features link to stable UI/task IDs. Research distinguishes facts from recommendations. Operational task status belongs in GitHub work items once configured, with repository docs preserving durable specification and history.

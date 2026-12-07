@@ -9,18 +9,19 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 REQUIRED = [
-    "README.md", "INSTRUCTIONS.md", "CHANGELOG.md", "CONTRIBUTING.md",
-    "CODE_OF_CONDUCT.md", "SECURITY.md", "docs/README.md", "docs/AGENTIC.md",
-    "docs/PLANNING.md", "docs/ROADMAP.md", "docs/TASKS.md", "docs/ARCHITECTURE.md",
-    "docs/FEATURES.md", "docs/QUALITY.md", "docs/RESEARCH.md", "docs/RELEASES.md",
-    "docs/SESSIONS.md", "docs/MEMORY.md", "docs/KNOWLEDGE.md",
-    "docs/adr/README.md",
+    "README.md", "INSTRUCTIONS.md", "docs/CHANGELOG.md",
+    ".github/CONTRIBUTING.md", ".github/CODE_OF_CONDUCT.md", ".github/SECURITY.md",
+    "docs/README.md", "docs/AGENTIC.md", "docs/PLANNING.md", "docs/ROADMAP.md",
+    "docs/TASKS.md", "docs/ARCHITECTURE.md", "docs/FEATURES.md", "docs/QUALITY.md",
+    "docs/RESEARCH.md", "docs/RELEASES.md", "docs/SESSIONS.md", "docs/MEMORY.md",
+    "docs/KNOWLEDGE.md", "docs/adr/README.md",
     "docs/tasks/phase-11-scale-and-ecosystem.md",
     "docs/tasks/phase-12-continuous-operations-and-evolution.md",
 ]
-LINK = re.compile(r"!?(?:\[[^\]]*\])\(([^)]+)\)")
+LINK = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 TASK = re.compile(r"^### (SC-\d{4})\b", re.MULTILINE)
 DEPENDENCY = re.compile(r"^- \*\*Dependencies:\*\* (.+)$", re.MULTILINE)
+
 
 def validate_links(errors: list[str]) -> None:
     for markdown in ROOT.rglob("*.md"):
@@ -46,6 +47,7 @@ def validate_links(errors: list[str]) -> None:
             if not candidate.exists():
                 errors.append(f"{markdown.relative_to(ROOT)}: broken local link: {target}")
 
+
 def validate_task_graph(errors: list[str]) -> None:
     task_files = sorted((ROOT / "docs/tasks").glob("phase-*.md"))
     known: set[str] = set()
@@ -69,6 +71,7 @@ def validate_task_graph(errors: list[str]) -> None:
         if dependency not in known:
             errors.append(f"{file_name}: {task_id} references missing dependency {dependency}")
 
+
 def main() -> int:
     errors: list[str] = []
     for relative in REQUIRED:
@@ -81,6 +84,7 @@ def main() -> int:
         return 1
     print("Required documentation, local links and task dependency references are valid.")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -3,7 +3,7 @@
 SculptCraft is at an early planning stage. The repository plan and agent handoff are authoritative.
 
 ## Before a change
-- Read `INSTRUCTIONS.md`, relevant architecture/research pages and task file.
+- Read the [agent handoff](../INSTRUCTIONS.md), relevant architecture/research pages and task file.
 - Identify a stable SC task ID; for new ideas, write user problem and acceptance criteria first.
 - Inspect branch/worktree and preserve other work.
 - Architecture/product changes update the decision log and explain trade-offs.
@@ -13,8 +13,8 @@ SculptCraft is at an early planning stage. The repository plan and agent handoff
 2. Write/update behavior tests before or alongside implementation.
 3. Keep PRs reviewable; split broad work.
 4. Run affected checks and attach exact commands/results.
-5. Update CHANGELOG and relevant docs for user-visible/architectural changes.
-6. Use the PR template and include task IDs, evidence and residual risks.
+5. Update [docs/CHANGELOG.md](../docs/CHANGELOG.md) and relevant docs for user-visible/architectural changes.
+6. Use the [pull request template](PULL_REQUEST_TEMPLATE.md) and include task IDs, evidence and residual risks.
 
 ## Rust standards
 - Stable Rust unless ADR says otherwise; pin MSRV.

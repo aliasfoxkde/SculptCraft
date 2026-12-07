@@ -15,4 +15,4 @@ Do not open public issues for exploitable vulnerabilities, credential leaks, pri
 - Sign release artifacts and publish checksums, SBOM and provenance.
 - Maintain dependency auditing and incident response.
 
-Private reporting, branch rules, secret scanning and Actions environments require owner configuration; see `docs/releases/github-admin-setup.md`.
+Private reporting, branch rules, secret scanning and Actions environments require owner configuration; see [GitHub admin setup](../docs/releases/github-admin-setup.md).
