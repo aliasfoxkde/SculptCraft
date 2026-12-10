@@ -39,7 +39,7 @@ jobs:
       rust_changed: ${{ steps.detect.outputs.rust_changed }}
       full_validation: ${{ steps.detect.outputs.full_validation }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
       - name: Detect changed scopes
@@ -57,7 +57,7 @@ jobs:
     needs: [changes]
     if: needs.changes.outputs.docs_changed == 'true' || needs.changes.outputs.full_validation == 'true'
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Validate documentation, local links and task dependencies
         run: python3 .github/scripts/validate_docs.py
 
@@ -67,7 +67,7 @@ jobs:
     needs: [changes]
     if: needs.changes.outputs.automation_changed == 'true' || needs.changes.outputs.full_validation == 'true'
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Validate Python helper syntax
         run: python3 -m py_compile .github/scripts/*.py
       - name: Test CI scope detection and affected-package selection
@@ -79,7 +79,7 @@ jobs:
     needs: [changes]
     if: needs.changes.outputs.rust_changed == 'true' || needs.changes.outputs.full_validation == 'true'
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
       - name: Explain deferred Rust checks
